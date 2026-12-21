@@ -1,0 +1,2 @@
+metric,free,control,difference,ci_low,ci_high,p_value,relative_lift_pct,lift_ci_low_pct,lift_ci_high_pct
+Late minus early treatment effect (weekly),-0.010593421177362783,0.0013276241507989665,-0.01192104532816175,-0.015926459522658167,-0.007915631133665332,5.46836017148237e-09,,,
