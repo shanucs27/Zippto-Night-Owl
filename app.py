@@ -9,8 +9,80 @@ from metrics import filter_orders,idle_cost,summarize
 
 ROOT=Path(__file__).resolve().parent
 st.set_page_config(page_title="Zippto | Night Owl intelligence",page_icon="🌙",layout="wide")
-NAVY="#182B3A";TEAL="#197D72";AMBER="#E0A23C";RED="#CA5B56";MUTED="#607588"
-BAND={"Day":TEAL,"Night":NAVY};GROUP={"control":MUTED,"free_delivery":TEAL}
+NAVY="#1E293B";TEAL="#55821C";AMBER="#FF6B00";RED="#D93848";BLUE="#3B5BDB";MUTED="#64748B"
+BAND={"Day":TEAL,"Night":AMBER};GROUP={"control":MUTED,"free_delivery":AMBER}
+
+st.markdown("""
+<style>
+    /* Olive Green Sidebar */
+    [data-testid="stSidebar"] {
+        background-color: #55821C !important;
+        color: #FFFFFF !important;
+    }
+    [data-testid="stSidebar"] * {
+        color: #FFFFFF !important;
+    }
+    [data-testid="stSidebar"] .stRadio > div[role="radiogroup"] > label {
+        background-color: transparent;
+        border-radius: 10px;
+        padding: 8px 12px;
+        margin-bottom: 4px;
+        transition: background-color 0.2s;
+    }
+    [data-testid="stSidebar"] .stRadio > div[role="radiogroup"] > label:has(input:checked) {
+        background-color: #FF6B00 !important;
+        font-weight: 600;
+    }
+    [data-testid="stSidebar"] [data-baseweb="select"] > div {
+        background-color: rgba(255,255,255,0.14) !important;
+        border-color: rgba(255,255,255,0.25) !important;
+    }
+    /* Main Canvas & Cards */
+    .stApp {
+        background-color: #F5F6FA;
+    }
+    /* 4 Vibrant KPI Cards */
+    div[data-testid="stHorizontalBlock"]:first-of-type > div[data-testid="stColumn"]:nth-child(1) [data-testid="stMetric"] {
+        background: linear-gradient(135deg, #FF7A00, #FF6B00);
+        color: #FFFFFF !important;
+        border-radius: 14px;
+        padding: 18px 20px;
+        box-shadow: 0 4px 14px rgba(255,107,0,0.22);
+    }
+    div[data-testid="stHorizontalBlock"]:first-of-type > div[data-testid="stColumn"]:nth-child(2) [data-testid="stMetric"] {
+        background: linear-gradient(135deg, #E13B4B, #D93848);
+        color: #FFFFFF !important;
+        border-radius: 14px;
+        padding: 18px 20px;
+        box-shadow: 0 4px 14px rgba(217,56,72,0.22);
+    }
+    div[data-testid="stHorizontalBlock"]:first-of-type > div[data-testid="stColumn"]:nth-child(3) [data-testid="stMetric"] {
+        background: linear-gradient(135deg, #4361EE, #3B5BDB);
+        color: #FFFFFF !important;
+        border-radius: 14px;
+        padding: 18px 20px;
+        box-shadow: 0 4px 14px rgba(59,91,219,0.22);
+    }
+    div[data-testid="stHorizontalBlock"]:first-of-type > div[data-testid="stColumn"]:nth-child(4) [data-testid="stMetric"] {
+        background: linear-gradient(135deg, #629422, #55821C);
+        color: #FFFFFF !important;
+        border-radius: 14px;
+        padding: 18px 20px;
+        box-shadow: 0 4px 14px rgba(85,130,28,0.22);
+    }
+    div[data-testid="stHorizontalBlock"]:first-of-type [data-testid="stMetric"] label,
+    div[data-testid="stHorizontalBlock"]:first-of-type [data-testid="stMetric"] [data-testid="stMetricValue"] {
+        color: #FFFFFF !important;
+    }
+    /* Secondary White KPI Cards */
+    [data-testid="stMetric"] {
+        background-color: #FFFFFF;
+        border-radius: 14px;
+        padding: 16px 18px;
+        box-shadow: 0 2px 10px rgba(15,23,42,0.05);
+    }
+</style>
+""", unsafe_allow_html=True)
 
 @st.cache_data
 def load():
@@ -65,11 +137,12 @@ if page=="Performance":
     with left:
         st.subheader("Orders by week")
         w=sel.groupby(['week','band']).size().rename('orders').reset_index()
-        plot(px.bar(w,x='week',y='orders',color='band',color_discrete_map=BAND,barmode='group',labels={'week':'Study week','orders':'Orders','band':'Hour band'}))
+        plot(px.area(w,x='week',y='orders',color='band',color_discrete_map=BAND,labels={'week':'Study week','orders':'Orders','band':'Hour band'}))
     with right:
         st.subheader("Order mix by city")
-        city=sel.groupby(['city','band']).size().rename('orders').reset_index()
-        plot(px.bar(city,x='orders',y='city',color='band',orientation='h',color_discrete_map=BAND,labels={'city':'','orders':'Orders','band':'Hour band'}))
+        city=sel.groupby('city').size().rename('orders').reset_index()
+        fig_donut=px.pie(city,values='orders',names='city',hole=0.55,color_discrete_sequence=[AMBER,TEAL,BLUE,'#F59E0B'])
+        plot(fig_donut)
     st.subheader("Hourly order profile")
     hourly=sel.groupby(['hour','band']).size().rename('orders').reset_index()
     plot(px.bar(hourly,x='hour',y='orders',color='band',color_discrete_map=BAND,labels={'hour':'Hour of day (IST)','orders':'Orders','band':'Hour band'}),290)
